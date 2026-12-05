@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /workers/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == id
+        && request.resource.data.uid == id && request.resource.data.ad == true
+        && request.resource.data.keys().hasOnly(["n","p","s","c","u","a","ts","uid","ad","vf"])
+        && request.resource.data.n is string && request.resource.data.n.size() < 60
+        && request.resource.data.s is list && request.resource.data.s.size() < 15
+        && request.resource.data.get("vf", false) == (resource == null ? false : resource.data.get("vf", false));
+      allow delete: if request.auth != null && request.auth.uid == id;
+    }
+    match /jobs/{id} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(["t","c","p","w","n","ts","uid"])
+        && request.resource.data.t is string && request.resource.data.t.size() < 100;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    match /reviews/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(["w","u","r","ts"])
+        && request.resource.data.u == request.auth.uid && request.resource.data.w != request.auth.uid
+        && id == request.resource.data.w + "_" + request.auth.uid
+        && request.resource.data.r is int && request.resource.data.r >= 1 && request.resource.data.r <= 5;
+    }
+    match /posts/{id} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && request.resource.data.cl == false
+        && request.resource.data.keys().hasOnly(["k","t","d","fd","n","lat","lng","ts","x","uid","cl","by"])
+        && request.resource.data.k in ["give","help"]
+        && request.resource.data.t is string && request.resource.data.t.size() < 100
+        && (!("lat" in request.resource.data) || (request.resource.data.lat is number && request.resource.data.lng is number));
+      allow update: if request.auth != null && resource.data.k == "give" && resource.data.cl == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["cl","by"])
+        && request.resource.data.cl == true && request.resource.data.by == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    match /reports/{id} {
+      allow read: if false;
+      allow create: if request.auth != null && request.resource.data.u == request.auth.uid
+        && request.resource.data.keys().hasOnly(["w","u","x","ts"]);
+    }
+  }
+}

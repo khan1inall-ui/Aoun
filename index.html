@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f766e"><link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aoun Devarakonda</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1a1d23;--mu:#6b7280;--ac:#0f766e;--acx:#fff;--bd:#e3e6ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101214;--card:#1a1d21;--tx:#eceef1;--mu:#9aa1ab;--ac:#2dd4bf;--acx:#06201d;--bd:#2a2e34;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101214;--card:#1a1d21;--tx:#eceef1;--mu:#9aa1ab;--ac:#2dd4bf;--acx:#06201d;--bd:#2a2e34;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Telugu","Nirmala UI",sans-serif;max-width:560px;margin:0 auto;padding-bottom:84px}
+header{padding:18px 16px 6px}
+h1{margin:0;font-size:22px}
+header p{margin:2px 0 0;color:var(--mu);font-size:14px}
+main{padding:8px 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+.card h3{margin:0 0 2px;font-size:16px}
+.mu{color:var(--mu);font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 12px;font-size:14px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+button.btn{background:var(--ac);color:var(--acx);border:0;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer}
+button.btn.done{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+input,select{width:100%;padding:11px;margin:5px 0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:16px}
+label{font-size:13px;color:var(--mu)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.svc{text-align:center;cursor:pointer;padding:16px 8px}
+.svc .e{font-size:30px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);max-width:560px;margin:0 auto}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:10px 2px;font-size:12px;cursor:pointer}
+nav button.on{color:var(--ac);font-weight:700}
+nav .e{display:block;font-size:20px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}a.btn{background:var(--ac);color:var(--acx);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;text-decoration:none;display:inline-block;margin-right:6px}.mc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+</style>
+</head>
+<body>
+<header><div class="row"><h1 id="h1"></h1><button class="chip" id="lg" onclick="tg()"></button></div><p id="sub"></p></header>
+<main id="main"></main>
+<p class="mu" style="text-align:center;padding:0 16px"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+var tabs=[["work","💼","Find Work"],["hire","🛠️","Hire Help"],["reg","🙋","Register"],["learn","🎓","Learn"],["post","➕","Post"]];
+var cats=["All","Teaching","Delivery","Home","Shop","Office"];
+var jobs=[
+{t:"Home tutor, Class 8–10",c:"Teaching",p:"₹6,000/month",w:"Devarakonda"},
+{t:"Delivery partner",c:"Delivery",p:"₹500/day",w:"Devarakonda & nearby"},
+{t:"Cook for a small family",c:"Home",p:"₹7,000/month",w:"Morning shift"},
+{t:"Shop assistant",c:"Shop",p:"₹9,000/month",w:"Bus stand area"},
+{t:"Data entry operator",c:"Office",p:"₹8,000/month",w:"Part-time"},
+{t:"House cleaning",c:"Home",p:"₹300/visit",w:"Devarakonda"}];
+var svcs=[["🧹","Cleaning"],["⚡","Electrician"],["🔧","Plumber"],["📚","Home tutor"],["🍳","Cook"],["📦","Delivery"]];
+var courses=[
+{t:"Spoken English basics",d:"4 weeks · Free"},
+{t:"Basic computer skills",d:"3 weeks · Free"},
+{t:"Tailoring starter",d:"6 weeks · Free"},
+{t:"NEET Biology daily notes",d:"Self-paced · Free"}];
+var S={tab:"work",cat:"All",q:"",applied:{},reqs:[],enrolled:{},lang:(function(){try{return localStorage.getItem("whl")||"te"}catch(e){return "te"}})()};
+var TE={"Find work. Hire help. Learn skills. All in your town.":"పని వెతకండి. సహాయకులను పొందండి. నైపుణ్యాలు నేర్చుకోండి. అంతా మీ ఊరిలోనే.","Devarakonda":"దేవరకొండ","Devarakonda & nearby":"దేవరకొండ & పరిసరాలు","Bus stand area":"బస్టాండ్ ప్రాంతం","Morning shift":"ఉదయం షిఫ్ట్","Part-time":"పార్ట్‌టైమ్","Find Work":"పని వెతకండి","Hire Help":"సహాయకులు కావాలి","Learn":"నేర్చుకోండి","Post":"పోస్ట్","All":"అన్నీ","Teaching":"బోధన","Delivery":"డెలివరీ","Home":"ఇంటి పని","Shop":"షాప్","Office":"ఆఫీస్","Home tutor, Class 8–10":"హోమ్ ట్యూటర్, 8–10 తరగతులు","Delivery partner":"డెలివరీ పార్ట్‌నర్","Cook for a small family":"చిన్న కుటుంబానికి వంట మనిషి","Shop assistant":"షాప్ అసిస్టెంట్","Data entry operator":"డేటా ఎంట్రీ ఆపరేటర్","House cleaning":"ఇంటి శుభ్రపరచడం","₹6,000/month":"నెలకు ₹6,000","₹500/day":"రోజుకు ₹500","₹7,000/month":"నెలకు ₹7,000","₹9,000/month":"నెలకు ₹9,000","₹8,000/month":"నెలకు ₹8,000","₹300/visit":"ఒక్కో సారికి ₹300","Cleaning":"శుభ్రపరచడం","Electrician":"ఎలక్ట్రీషియన్","Plumber":"ప్లంబర్","Home tutor":"హోమ్ ట్యూటర్","Cook":"వంట మనిషి","Spoken English basics":"స్పోకెన్ ఇంగ్లీష్ ప్రాథమికాలు","Basic computer skills":"కంప్యూటర్ ప్రాథమిక నైపుణ్యాలు","Tailoring starter":"టైలరింగ్ ప్రారంభ కోర్సు","NEET Biology daily notes":"NEET బయాలజీ డైలీ నోట్స్","4 weeks · Free":"4 వారాలు · ఉచితం","3 weeks · Free":"3 వారాలు · ఉచితం","6 weeks · Free":"6 వారాలు · ఉచితం","Self-paced · Free":"మీ వేగంతో · ఉచితం","Search jobs":"పనులు వెతకండి","Tap a service to request a helper.":"సహాయకుడిని కోరడానికి ఒక సేవను నొక్కండి.","My requests":"నా అభ్యర్థనలు","requested":"అభ్యర్థించారు","request sent":"అభ్యర్థన పంపబడింది","Sent ✓":"పంపబడింది ✓","Enrolled":"చేరారు","Start":"ప్రారంభించండి","Apply":"దరఖాస్తు","Applied":"దరఖాస్తు చేశారు","Applied ✓":"దరఖాస్తు చేశారు ✓","Application removed":"దరఖాస్తు తొలగించబడింది","No jobs found.":"పనులు కనబడలేదు.","Work title":"పని పేరు","e.g. Need a driver":"ఉదా: డ్రైవర్ కావాలి","Category":"విభాగం","Pay":"వేతనం","e.g. ₹500/day":"ఉదా: రోజుకు ₹500","Contact number":"ఫోన్ నంబర్","Phone number":"ఫోన్ నంబర్","Post work":"పని పోస్ట్ చేయండి","Add a title and pay":"పని పేరు, వేతనం రాయండి","Work posted ✓":"పని పోస్ట్ అయింది ✓"};
+function L(s){return S.lang=="te"&&TE[s]?TE[s]:s}
+try{var sv=JSON.parse(localStorage.getItem("wh2")||"null");if(sv){S.applied=sv.applied||{};S.reqs=sv.reqs||[];S.enrolled=sv.enrolled||{};if(sv.jobs)jobs=sv.jobs}}catch(e){}
+function save(){try{localStorage.setItem("wh2",JSON.stringify({applied:S.applied,reqs:S.reqs,enrolled:S.enrolled,jobs:jobs,workers:workers}))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="show";setTimeout(function(){t.className=""},1800)}
+function tg(){S.lang=S.lang=="te"?"en":"te";try{localStorage.setItem("whl",S.lang)}catch(e){}render()}
+function go(t){S.tab=t;render();window.scrollTo(0,0)}
+function render(){
+  document.getElementById("h1").textContent="Aoun عون · "+L("Devarakonda");document.getElementById("sub").textContent=L("Find work. Hire help. Learn skills. All in your town.");document.getElementById("lg").textContent=S.lang=="te"?"English":"తెలుగు";document.documentElement.lang=S.lang;
+  document.getElementById("nav").innerHTML=tabs.map(function(x){return '<button class="'+(S.tab==x[0]?"on":"")+'" onclick="go(\''+x[0]+'\')"><span class="e">'+x[1]+'</span>'+L(x[2])+'</button>'}).join("");
+  var m=document.getElementById("main"),h="";
+  if(S.tab=="work"){
+    h+='<button class="btn" style="width:100%;margin-bottom:8px" onclick="go(\'post\')">'+L("+ Post work")+'</button><input id="q" placeholder="'+L("Search jobs")+'" value="'+esc(S.q)+'" oninput="S.q=this.value;list()">';
+    h+='<div class="chips">'+cats.map(function(c){return '<button class="chip '+(S.cat==c?"on":"")+'" onclick="S.cat=\''+c+'\';render()">'+L(c)+'</button>'}).join("")+'</div><div id="list"></div>';
+    m.innerHTML=h;list();
+  }else if(S.tab=="hire"){hire();return;}else if(S.tab=="reg"){regv();return;}else if(S.tab=="give"||S.tab=="help"){board(S.tab);return;}else if(S.tab=="hire_old"){
+    h+='<p class="mu">'+L("Tap a service to request a helper.")+'</p><div class="grid">'+svcs.map(function(s,i){return '<div class="card svc" onclick="req('+i+')"><div class="e">'+s[0]+'</div>'+L(s[1])+'</div>'}).join("")+'</div>';
+    if(S.reqs.length)h+='<h3>'+L("My requests")+'</h3>'+S.reqs.map(function(r){return '<div class="card row"><span>'+esc(L(r.replace(" requested","")))+' · '+L("requested")+'</span><span class="mu">'+L("Sent ✓")+'</span></div>'}).join("");
+    m.innerHTML=h;
+  }else if(S.tab=="learn"){
+    m.innerHTML=courses.map(function(c,i){var on=S.enrolled[i];return '<div class="card row"><div><h3>'+esc(L(c.t))+'</h3><div class="mu">'+esc(L(c.d))+'</div></div><button class="btn '+(on?"done":"")+'" onclick="enr('+i+')">'+L(on?"Enrolled":"Start")+'</button></div>'}).join("");
+  }else{
+    m.innerHTML='<div class="card"><label>'+L("Work title")+'</label><input id="pt" placeholder="'+L("e.g. Need a driver")+'"><label>'+L("Category")+'</label><select id="pc">'+cats.slice(1).map(function(c){return '<option value="'+c+'">'+L(c)+'</option>'}).join("")+'</select><label>'+L("Pay")+'</label><input id="pp" placeholder="'+L("e.g. ₹500/day")+'"><label>'+L("Contact number")+'</label><input id="pn" type="tel" placeholder="'+L("Phone number")+'"><button class="btn" style="width:100%" onclick="post()">'+L("Post work")+'</button></div>';
+  }
+}
+function list(){
+  var q=S.q.toLowerCase(),a=jobs.map(function(j,i){return [j,i]}).filter(function(x){return (S.cat=="All"||x[0].c==S.cat)&&(x[0].t+x[0].c).toLowerCase().indexOf(q)>-1});
+  document.getElementById("list").innerHTML=a.length?a.map(function(x){var j=x[0],i=x[1],on=S.applied[i];return '<div class="card row"><div><h3>'+esc(L(j.t))+'</h3><div class="mu">'+esc(L(j.p))+' · '+esc(L(j.w))+(j.n?' · 📞 '+esc(j.n):'')+'</div></div><button class="btn '+(on?"done":"")+'" onclick="app('+i+')">'+L(on?"Applied":"Apply")+'</button></div>'}).join(""):'<p class="mu">'+L("No jobs found.")+'</p>';
+}
+function app(i){S.applied[i]=!S.applied[i];save();list();toast(L(S.applied[i]?"Applied ✓":"Application removed"))}
+function req(i){S.reqs.unshift(svcs[i][1]);save();render();toast(L(svcs[i][1])+" · "+L("request sent"))}
+function enr(i){S.enrolled[i]=!S.enrolled[i];save();render()}
+function post(){
+  var t=document.getElementById("pt").value.trim(),p=document.getElementById("pp").value.trim(),n=document.getElementById("pn").value.trim();
+  if(!t||!p){toast(L("Add a title and pay"));return}
+  var j={t:t,c:document.getElementById("pc").value,p:p,w:"New",n:n,ts:Date.now()};need(function(){if(DB){j.uid=AU.currentUser.uid;j.n=AU.currentUser.phoneNumber.replace(/\D/g,"");DB.collection("jobs").add(j)}else jobs.unshift(j);S.applied={};S.cat="All";S.q="";save();toast(L("Work posted ✓"));go("work")});
+}
+var workers=[];
+try{var s2=JSON.parse(localStorage.getItem("wh2")||"null");if(s2&&s2.workers)workers=s2.workers}catch(e){}
+svcs=[["🧹","Cleaning"],["🍳","Cook"],["👕","Laundry"],["🛒","Errands"],["👵","Elder care"],["👶","Child care"],["🌿","Gardening"],["📦","Delivery"],["🔧","Repairs"],["📚","Home tutor"],["✨","Other"]];
+S.hf="All";S.rs=[];
+Object.assign(TE,{"Laundry":"బట్టలు ఉతకడం","Errands":"బయటి పనులు","Elder care":"పెద్దల సంరక్షణ","Child care":"పిల్లల సంరక్షణ","Gardening":"తోట పని","Repairs":"మరమ్మతులు","Other":"ఇతర","Register":"నమోదు","Find someone for your daily chores":"మీ రోజువారీ పనులకు సహాయకుడిని వెతకండి","No workers yet. Be the first to register!":"ఇంకా వర్కర్లు ఎవరూ లేరు. మొదట మీరే నమోదు చేసుకోండి!","Register as a worker":"వర్కర్‌గా నమోదు చేసుకోండి","Earn by doing daily chores for people nearby.":"దగ్గరలోని వారికి రోజువారీ పనులు చేసి సంపాదించండి.","Your name":"మీ పేరు","Services you offer":"మీరు అందించే సేవలు","Your charge (₹)":"మీ ఛార్జీ (₹)","per hour":"గంటకు","per day":"రోజుకు","per task":"పనికి","per month":"నెలకు","When are you free?":"మీరు ఎప్పుడు ఖాళీగా ఉంటారు?","Mornings":"ఉదయం","Afternoons":"మధ్యాహ్నం","Evenings":"సాయంత్రం","Anytime":"ఎప్పుడైనా","Save my profile":"నా ప్రొఫైల్ సేవ్ చేయండి","Call":"కాల్","WhatsApp":"వాట్సాప్","Fill name, phone, services and charge":"పేరు, ఫోన్, సేవలు, ఛార్జీ నింపండి","Registered ✓":"నమోదు అయింది ✓"});
+function ph(p){p=String(p).replace(/\D/g,"");return p.length==10?"91"+p:p}
+function hire(){
+  var h='<p class="mu">'+L("Find someone for your daily chores")+'</p><div class="chips">'+["All"].concat(svcs.map(function(s){return s[1]})).map(function(c){return '<button class="chip '+(S.hf==c?"on":"")+'" onclick="S.hf=\''+c+'\';render()">'+L(c)+'</button>'}).join("")+'</div>';
+  var a=workers.filter(function(w){return (S.hf=="All"||w.s.indexOf(S.hf)>-1)&&S.bl.indexOf(wid(w))<0});
+  h+=a.length?a.map(function(w){
+    var t=S.lang=="te"?"నమస్కారం "+w.n+", Aoun దేవరకొండలో మీ వివరాలు చూశాను. నాకు పని కోసం మీ సహాయం కావాలి.":"Hello "+w.n+", I saw your profile on Aoun Devarakonda. I need your help with some work.";
+    return '<div class="card"><h3>'+esc(w.n)+(w.vf===true?' ✔ '+L("Verified"):'')+'</h3><div class="mu">'+stars(w)+'</div><div class="mu">'+esc(w.s.map(function(x){return L(x)}).join(", "))+'</div><div class="mc"><b>₹'+esc(w.c)+' '+esc(L(w.u))+'</b><span class="mu">· '+esc(L(w.a))+'</span></div><a class="btn" href="tel:+'+ph(w.p)+'">📞 '+L("Call")+'</a><a class="btn" href="https://wa.me/'+ph(w.p)+'?text='+encodeURIComponent(t)+'">💬 '+L("WhatsApp")+'</a><div class="mc"><button class="chip" onclick="rate(\''+wid(w)+'\')">⭐ '+L("Rate")+'</button><button class="chip" onclick="rep(\''+wid(w)+'\')">🚩 '+L("Report")+'</button><button class="chip" onclick="blk(\''+wid(w)+'\')">🚫 '+L("Block")+'</button></div></div>'}).join(""):'<div class="card mu">'+L("No workers yet. Be the first to register!")+'</div>';
+  document.getElementById("main").innerHTML=h;
+}
+function regv(){
+  var o=function(a){return a.map(function(x){return '<option value="'+x+'">'+L(x)+'</option>'}).join("")};
+  document.getElementById("main").innerHTML='<div class="card"><h3>'+L("Register as a worker")+'</h3><p class="mu">'+L("Earn by doing daily chores for people nearby.")+'</p><label>'+L("Your name")+'</label><input id="rn"><label>'+L("Phone number")+'</label><input id="rp" type="tel"><label>'+L("Services you offer")+'</label><div class="chips" style="flex-wrap:wrap">'+svcs.map(function(s){return '<button class="chip '+(S.rs.indexOf(s[1])>-1?"on":"")+'" onclick="tsv(this,\''+s[1]+'\')">'+L(s[1])+'</button>'}).join("")+'</div><label>'+L("Your charge (₹)")+'</label><input id="rc" type="number" inputmode="numeric"><select id="ru">'+o(["per hour","per day","per task","per month"])+'</select><label>'+L("When are you free?")+'</label><select id="ra">'+o(["Mornings","Afternoons","Evenings","Anytime"])+'</select><label style="display:block;margin:6px 0 12px"><input type="checkbox" id="rad" style="width:auto;margin:0 8px 0 0">'+L("I am 18 or older and accept the Terms")+'</label><button class="btn" style="width:100%" onclick="saveW()">'+L("Save my profile")+'</button></div>';
+}
+function tsv(b,c){var i=S.rs.indexOf(c);if(i>-1)S.rs.splice(i,1);else S.rs.push(c);b.classList.toggle("on")}
+function saveW(){
+  var g=function(i){return document.getElementById(i).value.trim()},n=g("rn"),p=g("rp"),c=g("rc");
+  if(!n||ph(p).length<10||!S.rs.length||!c){toast(L("Fill name, phone, services and charge"));return}
+  var w={n:n,p:p,s:S.rs.slice(),c:c,u:g("ru"),a:g("ra"),ts:Date.now()};if(!document.getElementById("rad").checked){toast(L("Please confirm you are 18 or older"));return}
+  w.ad=true;
+  need(function(){var fin=function(){S.rs=[];S.hf="All";save();toast(L("Registered ✓"));go("hire")};
+    if(DB){w.uid=AU.currentUser.uid;w.p=AU.currentUser.phoneNumber.replace(/\D/g,"");DB.collection("workers").doc(w.uid).set(w,{merge:true}).then(fin,function(){toast(L("Error, try again"))})}else{workers.unshift(w);fin()}});
+}
+var DB=null,AU=null,RV=[],CR=null,PC=null;
+try{S.bl=JSON.parse(localStorage.getItem("wpbl")||"[]")}catch(e){S.bl=[]}
+Object.assign(TE,{"Verified":"ధృవీకరించబడింది","New":"కొత్త","Rate":"రేటింగ్","Report":"రిపోర్ట్","Block":"బ్లాక్","Rating 1 to 5":"1 నుండి 5 వరకు రేటింగ్ ఇవ్వండి","Why are you reporting?":"రిపోర్ట్ చేయడానికి కారణం?","Thanks, we will review it":"ధన్యవాదాలు, పరిశీలిస్తాము","Rated ✓":"రేటింగ్ ఇచ్చారు ✓","Login with phone":"ఫోన్‌తో లాగిన్","Send OTP":"OTP పంపండి","Verify":"ధృవీకరించండి","Enter valid phone number":"సరైన ఫోన్ నంబర్ ఇవ్వండి","OTP sent":"OTP పంపబడింది","Could not send OTP":"OTP పంపడం విఫలమైంది","Wrong OTP":"తప్పు OTP","I am 18 or older and accept the Terms":"నాకు 18 ఏళ్లు నిండాయి, నిబంధనలకు అంగీకరిస్తున్నాను","Please confirm you are 18 or older":"మీకు 18 ఏళ్లు నిండినట్లు నిర్ధారించండి","Error, try again":"లోపం, మళ్లీ ప్రయత్నించండి"});
+var PS=[];
+tabs=[["hire","🛠️","Services"],["give","🎁","Give"],["help","🤝","Help"],["work","💼","Find Work"],["reg","🙋","Me"]];S.tab="hire";
+Object.assign(TE,{"Services":"సేవలు","Give":"ఇవ్వండి","Help":"సహాయం","Me":"నేను","+ Add":"+ జోడించండి","Use my location":"నా లొకేషన్ ఉపయోగించండి","Nothing here yet.":"ఇంకా ఏమీ లేవు.","Give away something":"ఏదైనా ఉచితంగా ఇవ్వండి","Ask for help":"సహాయం కోరండి","What are you giving?":"మీరు ఏమి ఇస్తున్నారు?","What help do you need?":"మీకు ఏ సహాయం కావాలి?","Details":"వివరాలు","This is cooked food (shown for 6 hours)":"ఇది వండిన ఆహారం (6 గంటలు మాత్రమే కనిపిస్తుంది)","Grab it":"నేను తీసుకుంటాను","Taken":"తీసుకున్నారు","Map":"మ్యాప్","Posted ✓":"పోస్ట్ అయింది ✓","Add a title":"పేరు రాయండి","Log out":"లాగ్ అవుట్","Delete my account":"నా ఖాతా తొలగించండి","Delete your account and data? This cannot be undone.":"మీ ఖాతా, డేటా తొలగించాలా? ఇది తిరిగి రాదు.","Account deleted":"ఖాతా తొలగించబడింది","Please log in again, then delete":"మళ్లీ లాగిన్ అయి తొలగించండి","+ Post work":"+ పని పోస్ట్ చేయండి"});
+function dist(p){var la=Number(p.lat),ln=Number(p.lng);if(!S.loc||!isFinite(la)||!isFinite(ln))return null;var r=Math.PI/180,a=(la-S.loc.lat)*r,b=(ln-S.loc.lng)*r,x=Math.sin(a/2)*Math.sin(a/2)+Math.cos(S.loc.lat*r)*Math.cos(la*r)*Math.sin(b/2)*Math.sin(b/2);return 12742*Math.asin(Math.sqrt(x))}
+function getLoc(cb){if(!navigator.geolocation){cb();return}navigator.geolocation.getCurrentPosition(function(p){S.loc={lat:p.coords.latitude,lng:p.coords.longitude};cb()},function(){cb()},{timeout:8000})}
+function board(k){
+  var now=Date.now(),a=PS.filter(function(p){return p.k==k&&p.x>now});
+  a.forEach(function(p){p._d=dist(p)});
+  a.sort(function(x,y){return (x._d==null?1e9:x._d)-(y._d==null?1e9:y._d)});
+  var h='<div class="row"><button class="btn" onclick="S.pf=\''+k+'\';render()">'+L("+ Add")+'</button><button class="chip" onclick="getLoc(render)">📍 '+L("Use my location")+'</button></div>';
+  if(S.pf==k)h+='<div class="card"><h3>'+L(k=="give"?"Give away something":"Ask for help")+'</h3><label>'+L(k=="give"?"What are you giving?":"What help do you need?")+'</label><input id="gt"><label>'+L("Details")+'</label><input id="gd">'+(k=="give"?'<label style="display:block;margin:6px 0"><input type="checkbox" id="gf" style="width:auto;margin:0 8px 0 0">'+L("This is cooked food (shown for 6 hours)")+'</label>':'')+'<button class="btn" style="width:100%" onclick="addP(\''+k+'\')">'+L("Post")+'</button></div>';
+  h+=a.length?a.map(function(p){
+    var m=p.n?ph(p.n):"",la=Number(p.lat),ln=Number(p.lng),ds=p._d==null?"":" · "+p._d.toFixed(1)+" km",id=String(p.id).replace(/\W/g,"");
+    var mp=isFinite(la)&&isFinite(ln)&&p.lat!=null?'<a class="btn" target="_blank" href="https://www.google.com/maps?q='+la+','+ln+'">📍 '+L("Map")+'</a>':"";
+    var tx=S.lang=="te"?"నమస్కారం, Aoun లో మీ పోస్ట్ చూశాను: "+p.t:"Hello, I saw your post on Aoun: "+p.t;
+    var act=m?'<a class="btn" href="tel:+'+m+'">📞 '+L("Call")+'</a><a class="btn" href="https://wa.me/'+m+'?text='+encodeURIComponent(tx)+'">💬 '+L("WhatsApp")+'</a>':"";
+    var g=k=="give"?(p.cl?'<span class="mu">'+L("Taken")+'</span>':'<button class="btn" onclick="grab(\''+id+'\')">'+L("Grab it")+'</button>'):"";
+    return '<div class="card"><h3>'+esc(p.t)+(p.fd?" 🍲":"")+'</h3><div class="mu">'+esc(p.d||"")+ds+'</div><div class="mc">'+g+mp+act+'</div></div>'}).join(""):'<div class="card mu">'+L("Nothing here yet.")+'</div>';
+  document.getElementById("main").innerHTML=h;
+}
+function addP(k){var t=document.getElementById("gt").value.trim();if(!t){toast(L("Add a title"));return}
+  var d=document.getElementById("gd").value.trim().slice(0,300),f=k=="give"&&document.getElementById("gf").checked;
+  need(function(){getLoc(function(){var p={k:k,t:t.slice(0,100),d:d,fd:f,ts:Date.now(),cl:false};
+    p.x=p.ts+(f?6:168)*3600000;
+    if(S.loc){p.lat=Math.round(S.loc.lat*100)/100;p.lng=Math.round(S.loc.lng*100)/100}
+    if(DB){p.uid=AU.currentUser.uid;p.n=AU.currentUser.phoneNumber.replace(/\D/g,"");DB.collection("posts").add(p).then(function(){toast(L("Posted ✓"))},function(){toast(L("Error, try again"))})}else{p.n="";p.id="l"+p.ts;PS.unshift(p);toast(L("Posted ✓"))}
+    S.pf=0;render()})})}
+function grab(id){need(function(){if(DB){DB.collection("posts").doc(id).update({cl:true,by:AU.currentUser.uid}).then(function(){toast(L("Grab it")+" ✓")},function(){toast(L("Taken"))})}else{PS.forEach(function(p){if(String(p.id)==id)p.cl=true});render()}})}
+function delAcc(){if(!confirm(L("Delete your account and data? This cannot be undone.")))return;
+  var u=AU.currentUser,id=u.uid,del=function(c){return DB.collection(c).where("uid","==",id).get().then(function(s){return Promise.all(s.docs.map(function(d){return d.ref.delete()}))})};
+  Promise.all([DB.collection("workers").doc(id).delete(),del("posts"),del("jobs")]).then(function(){return u.delete()}).then(function(){toast(L("Account deleted"));go("hire")},function(e){console.error(e);toast(L("Please log in again, then delete"));AU.signOut()})}
+var _r=regv;regv=function(){_r();if(DB&&AU.currentUser)document.getElementById("main").innerHTML+='<div class="card"><button class="btn done" style="width:100%;margin-bottom:8px" onclick="AU.signOut().then(render)">'+L("Log out")+'</button><button class="btn" style="width:100%;background:#b91c1c;color:#fff" onclick="delAcc()">'+L("Delete my account")+'</button></div>'};
+function wid(w){return String(w.id||w.p).replace(/[^\w]/g,"")}
+function stars(w){var a=RV.filter(function(r){return r.w==wid(w)});if(!a.length)return L("New");var s=a.reduce(function(t,r){return t+r.r},0)/a.length;return "★ "+s.toFixed(1)+" ("+a.length+")"}
+function need(cb){if(!DB||AU.currentUser){cb();return}PC=cb;loginv()}
+function loginv(){document.getElementById("main").innerHTML='<div class="card"><h3>'+L("Login with phone")+'</h3><label>'+L("Phone number")+'</label><input id="lp" type="tel" inputmode="numeric"><div id="rcap"></div><button class="btn" style="width:100%" onclick="sendOtp()">'+L("Send OTP")+'</button><div id="lo" style="display:none"><label>OTP</label><input id="lc" inputmode="numeric" maxlength="6"><button class="btn" style="width:100%" onclick="verOtp()">'+L("Verify")+'</button></div></div>'}
+function sendOtp(){var p=ph(document.getElementById("lp").value);if(p.length!=12){toast(L("Enter valid phone number"));return}
+  if(!window.rv)window.rv=new firebase.auth.RecaptchaVerifier("rcap",{size:"invisible"});
+  AU.signInWithPhoneNumber("+"+p,window.rv).then(function(r){CR=r;document.getElementById("lo").style.display="block";toast(L("OTP sent"))},function(e){console.error(e);toast(L("Could not send OTP"));try{window.rv.clear()}catch(x){}window.rv=null})}
+function verOtp(){CR.confirm(document.getElementById("lc").value.trim()).then(function(){var f=PC;PC=null;if(f)f()},function(){toast(L("Wrong OTP"))})}
+function rate(id){need(function(){var v=parseInt(prompt(L("Rating 1 to 5")),10);if(!(v>=1&&v<=5)){render();return}
+  if(DB){var u=AU.currentUser.uid;if(u!=id)DB.collection("reviews").doc(id+"_"+u).set({w:id,u:u,r:v,ts:Date.now()}).then(function(){toast(L("Rated ✓"))},function(){toast(L("Error, try again"))})}else{RV.push({w:id,u:"me",r:v});toast(L("Rated ✓"))}render()})}
+function rep(id){need(function(){var x=prompt(L("Why are you reporting?"));if(x){if(DB)DB.collection("reports").add({w:id,u:AU.currentUser.uid,x:x.slice(0,200),ts:Date.now()});toast(L("Thanks, we will review it"))}render()})}
+function blk(id){S.bl.push(id);try{localStorage.setItem("wpbl",JSON.stringify(S.bl))}catch(e){}render()}
+try{if(window.FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.apiKey!="PASTE_HERE"&&window.firebase){
+firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();AU=firebase.auth();AU.languageCode=S.lang;DB.collection("posts").orderBy("ts","desc").limit(300).onSnapshot(function(s){PS=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});if(S.tab=="give"||S.tab=="help")render()});DB.collection("reviews").orderBy("ts","desc").limit(1000).onSnapshot(function(s){RV=s.docs.map(function(d){return d.data()});if(S.tab=="hire")render()});
+DB.collection("workers").orderBy("ts","desc").limit(200).onSnapshot(function(s){workers=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});if(S.tab=="hire")render()});
+DB.collection("jobs").orderBy("ts","desc").limit(200).onSnapshot(function(s){var a=s.docs.map(function(d){return d.data()});if(a.length)jobs=a;if(S.tab=="work")render()});
+}}catch(e){console.error(e)}
+try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
+
+render();
+</script>
+</body>
+</html>
